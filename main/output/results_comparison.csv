@@ -1,0 +1,4 @@
+Model,Accuracy (%),Precision (%),Recall (%),F1-Score (%)
+iForest,96.28,96.46,96.28,96.28
+AdaBoost,92.57,92.6,92.57,92.57
+RF+AB,95.95,96.16,95.95,95.94

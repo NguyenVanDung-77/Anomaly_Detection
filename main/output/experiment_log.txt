@@ -1,0 +1,231 @@
+﻿
+############################################################
+#                                                          #
+#   CREDIT CARD FRAUD DETECTION EXPERIMENT REPRODUCTION    #
+#   Using Isolation Forest for Anomaly Detection           #
+#                                                          #
+############################################################
+
+============================================================
+  DATA COLLECTION
+============================================================
+  Dataset loaded: D:\Anomaly_Detection\main\..\dataset\creditcard.csv
+  Total transactions: 284,807
+  Number of features: 31
+  Features: ['Time', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8', 'V9', 'V10', 'V11', 'V12', 'V13', 'V14', 'V15', 'V16', 'V17', 'V18', 'V19', 'V20', 'V21', 'V22', 'V23', 'V24', 'V25', 'V26', 'V27', 'V28', 'Amount', 'Class']
+
+============================================================
+  EXPLORATORY DATA ANALYSIS
+============================================================
+
+  --- Basic Statistics ---
+  Shape: (284807, 31)
+  Missing values: 0
+
+  --- Class Distribution (Before Resampling) ---
+  Class 0 (Valid): 284,315 (99.827%)
+  Class 1 (Fraud): 492 (0.173%)
+
+  --- Transaction Amount Statistics ---
+  Mean:   $88.35
+  Median: $22.00
+  Min:    $0.00
+  Max:    $25691.16
+  Std:    $250.12
+
+============================================================
+  OUTLIER MITIGATION
+============================================================
+  Total outlier values capped: 370,372
+  Dataset shape after outlier handling: (284807, 31)
+
+============================================================
+  UNDER-SAMPLING - RAW DATA (for iForest, seed=276)
+============================================================
+  NOTE: No outlier capping - preserves anomaly patterns for iForest
+  After under-sampling: 984 samples (balanced)
+
+============================================================
+  RANDOM UNDER-SAMPLING
+============================================================
+  Before under-sampling:
+    Class 0 (Valid): 284,315
+    Class 1 (Fraud): 492
+
+  After under-sampling (seed=42):
+    Class 0 (Valid): 492
+    Class 1 (Fraud): 492
+    Total samples: 984
+
+============================================================
+  DATASET SPLITTING - iForest (split_seed=77)
+============================================================
+  Train set: 688 samples (70%)
+  Test set:  296 samples (30%)
+  Train class distribution: {0: np.int64(344), 1: np.int64(344)}
+  Test class distribution:  {0: np.int64(148), 1: np.int64(148)}
+
+============================================================
+  DATASET SPLITTING - Supervised (split_seed=42)
+============================================================
+  Train set: 688 samples (70%)
+  Test set:  296 samples (30%)
+  Train class distribution: {0: np.int64(344), 1: np.int64(344)}
+  Test class distribution:  {0: np.int64(148), 1: np.int64(148)}
+
+============================================================
+  PHASE 2: MODEL TRAINING & EVALUATION
+============================================================
+
+============================================================
+  ISOLATION FOREST (iForest)
+============================================================
+  Training on normal transactions only: 344 samples
+  (Fraud transactions excluded: 344 samples)
+  Test set size: 296 samples (balanced)
+  Training Isolation Forest...
+
+  --- iForest Results ---
+  Accuracy:  96.28%
+  Precision: 96.46%
+  Recall:    96.28%
+  F1-Score:  96.28%
+
+  Confusion Matrix:
+    TN=147  FP=1
+    FN=10  TP=138
+
+  Table: Performance Metrics of iForest for Fraud and Non-Fraud Detection
+------------------------------------------------------------------------------------------
+               |      Accuracy      |     Precision      |       Recall       |      F1 Score     
+               |    Fraud    Non-F |    Fraud    Non-F |    Fraud    Non-F |    Fraud    Non-F
+------------------------------------------------------------------------------------------
+  iForest      |   96.28%   96.28% |   99.28%   93.63% |   93.24%   99.32% |   96.17%   96.39%
+------------------------------------------------------------------------------------------
+
+  ROC-AUC: 0.9908
+
+============================================================
+  ADABOOST CLASSIFIER
+============================================================
+  Training data size: 688
+  Training AdaBoost...
+
+  --- AdaBoost Results ---
+  Accuracy:  92.57%
+  Precision: 92.60%
+  Recall:    92.57%
+  F1-Score:  92.57%
+
+  Confusion Matrix:
+    TN=139  FP=9
+    FN=13  TP=135
+
+  Table: Performance Metrics of AdaBoost for Fraud and Non-Fraud Detection
+------------------------------------------------------------------------------------------
+               |      Accuracy      |     Precision      |       Recall       |      F1 Score     
+               |    Fraud    Non-F |    Fraud    Non-F |    Fraud    Non-F |    Fraud    Non-F
+------------------------------------------------------------------------------------------
+  AdaBoost     |   92.57%   92.57% |   93.75%   91.45% |   91.22%   93.92% |   92.47%   92.67%
+------------------------------------------------------------------------------------------
+
+  ROC-AUC: 0.9771
+
+============================================================
+  RANDOM FOREST + ADABOOST (RF+AB)
+============================================================
+  Training data size: 688
+  Training RF + AdaBoost...
+
+  --- RF+AB Results ---
+  Accuracy:  95.95%
+  Precision: 96.16%
+  Recall:    95.95%
+  F1-Score:  95.94%
+
+  Confusion Matrix:
+    TN=147  FP=1
+    FN=11  TP=137
+
+  Table: Performance Metrics of RF+AB for Fraud and Non-Fraud Detection
+------------------------------------------------------------------------------------------
+               |      Accuracy      |     Precision      |       Recall       |      F1 Score     
+               |    Fraud    Non-F |    Fraud    Non-F |    Fraud    Non-F |    Fraud    Non-F
+------------------------------------------------------------------------------------------
+  RF+AB        |   95.95%   95.95% |   99.28%   93.04% |   92.57%   99.32% |   95.80%   96.08%
+------------------------------------------------------------------------------------------
+
+  ROC-AUC: 0.9836
+
+============================================================
+  COMPARATIVE ANALYSIS
+============================================================
+
+  === Our Experiment Results ===
++----------+----------------+-----------------+--------------+----------------+
+| Model    |   Accuracy (%) |   Precision (%) |   Recall (%) |   F1-Score (%) |
++==========+================+=================+==============+================+
+| iForest  |          96.28 |           96.46 |        96.28 |          96.28 |
++----------+----------------+-----------------+--------------+----------------+
+| AdaBoost |          92.57 |           92.6  |        92.57 |          92.57 |
++----------+----------------+-----------------+--------------+----------------+
+| RF+AB    |          95.95 |           96.16 |        95.95 |          95.94 |
++----------+----------------+-----------------+--------------+----------------+
+
+  === Paper's Table III: iForest Per-Class Results ===
++--------------------------+----------------+-----------------+--------------+----------------+
+| Model                    |   Accuracy (%) |   Precision (%) |   Recall (%) |   F1-Score (%) |
++==========================+================+=================+==============+================+
+| iForest-Fraud (Paper)    |          96.34 |           96.32 |        97.31 |          95.06 |
++--------------------------+----------------+-----------------+--------------+----------------+
+| iForest-NonFraud (Paper) |          98.7  |           98.09 |        98.47 |          98.21 |
++--------------------------+----------------+-----------------+--------------+----------------+
+
+  === Paper's Table IV: Comparison with Other Studies ===
+  (AdaBoost from [34], RF+AB from [35] - different papers)
++-----------------+----------------+-----------------+--------------+----------------+
+| Model           |   Accuracy (%) |   Precision (%) |   Recall (%) |   F1-Score (%) |
++=================+================+=================+==============+================+
+| iForest (Paper) |          98.65 |           98.2  |        98.64 |          98.52 |
++-----------------+----------------+-----------------+--------------+----------------+
+| RF+AB [35]      |          94.14 |           94.61 |        93.72 |          94    |
++-----------------+----------------+-----------------+--------------+----------------+
+| AdaBoost [34]   |          75    |           78    |        40    |          83    |
++-----------------+----------------+-----------------+--------------+----------------+
+
+  Results saved to: D:\Anomaly_Detection\main\output\results_comparison.csv
+
+============================================================
+  GENERATING VISUALIZATIONS
+============================================================
+  Saved: D:\Anomaly_Detection\main\output\fig2_class_distribution.png
+  Saved: D:\Anomaly_Detection\main\output\fig3_correlation_matrix.png
+  Saved: D:\Anomaly_Detection\main\output\fig5_iforest_performance.png
+  Saved: D:\Anomaly_Detection\main\output\fig6_roc_curve.png
+  Saved: D:\Anomaly_Detection\main\output\fig7_accuracy_comparison.png
+  Saved: D:\Anomaly_Detection\main\output\fig8_precision_comparison.png
+  Saved: D:\Anomaly_Detection\main\output\fig9_recall_comparison.png
+  Saved: D:\Anomaly_Detection\main\output\fig10_f1_score_comparison.png
+
+  All figures saved to: D:\Anomaly_Detection\main\output
+
+============================================================
+  EXPERIMENT COMPLETE
+============================================================
+  Total execution time: 12.5 seconds
+  Output directory: D:\Anomaly_Detection\main\output
+
+  Generated files:
+    - experiment_log.txt
+    - fig10_f1_score_comparison.png
+    - fig2_class_distribution.png
+    - fig3_correlation_matrix.png
+    - fig5_iforest_performance.png
+    - fig6_roc_curve.png
+    - fig7_accuracy_comparison.png
+    - fig8_precision_comparison.png
+    - fig9_recall_comparison.png
+    - results_comparison.csv
+
+  Experiment reproduction completed successfully!
+============================================================
